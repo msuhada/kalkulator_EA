@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#b99b46" />
+  <title>AHDA TRADE — Kalkulator EA</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">AHDA TRADE</span>
+        <span class="brand-sub">EA SETTING CALCULATOR</span>
+      </div>
+      <div class="ea-picker-wrap">
+        <label for="eaSelect" class="sr-only">Pilih EA</label>
+        <select id="eaSelect" class="ea-select"></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="eaHeader" class="ea-banner"></section>
+
+    <div class="grid-layout">
+      <section class="card" id="inputsCard">
+        <div class="card-header">
+          <h2>1. Parameter Akun &amp; Lot</h2>
+          <button type="button" id="btnReset" class="btn btn-ghost">Reset Default</button>
+        </div>
+        <div id="inputsContainer" class="form-stack"></div>
+      </section>
+
+      <section class="card" id="outputsCard">
+        <div class="card-header">
+          <h2>2. Rekomendasi Setting MT5</h2>
+          <div class="actions-row">
+            <button type="button" id="btnCopy" class="btn btn-outline">Salin</button>
+            <button type="button" id="btnDownloadSet" class="btn btn-gold">Download .set</button>
+          </div>
+        </div>
+        <div id="alertsContainer"></div>
+        <div id="outputsContainer"></div>
+      </section>
+    </div>
+
+    <section class="card" id="simulationCard">
+      <div class="card-header">
+        <h2>3. Simulasi Layer Pyramid (L1 – L8)</h2>
+        <span id="simSubtitle" class="muted-note"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="sim-table" id="simTable"></table>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Arsitektur modular: tambah EA baru cukup dengan menambah file JS kalkulator baru di <code>web/js/</code>.</span>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Daftarkan modul kalkulator per EA di sini -->
+  <script src="js/ahdapyramid.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

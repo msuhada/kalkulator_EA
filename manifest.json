@@ -1,0 +1,16 @@
+{
+  "name": "AHDA TRADE — EA Calculator",
+  "short_name": "AHDA Calc",
+  "description": "Kalkulator setting & simulasi risiko khusus per Expert Advisor",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1118",
+  "theme_color": "#b99b46",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%2312161e'/%3E%3Crect x='4' y='4' width='120' height='120' rx='20' fill='none' stroke='%23b99b46' stroke-width='4'/%3E%3Ctext x='64' y='78' font-family='Georgia,serif' font-size='54' font-weight='bold' text-anchor='middle' fill='%23b99b46'%3EA%3C/text%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
