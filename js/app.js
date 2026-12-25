@@ -29,14 +29,14 @@
 
   function loadSavedState(ea) {
     try {
-      const raw = localStorage.getItem("ahda_calc_" + ea.id);
+      const raw = localStorage.getItem("ahda_calc_v2_" + ea.id);
       if (raw) Object.assign(ea.state, JSON.parse(raw));
     } catch (_) {}
   }
 
   function saveState(ea) {
     try {
-      localStorage.setItem("ahda_calc_" + ea.id, JSON.stringify(ea.state));
+      localStorage.setItem("ahda_calc_v2_" + ea.id, JSON.stringify(ea.state));
     } catch (_) {}
   }
 
@@ -52,10 +52,6 @@
 
   function renderInputs(ea) {
     const s = ea.state;
-    const presetOptions = Object.entries(ea.brokerPresets)
-      .map(([k, p]) => `<option value="${k}" ${s.brokerPreset === k ? "selected" : ""}>${p.label}</option>`)
-      .join("");
-    const activePreset = ea.brokerPresets[s.brokerPreset];
 
     const styles = [
       { key: "balanced", label: "Seimbang (Tahan 3 Pip)" },
@@ -71,47 +67,43 @@
     ];
 
     inputsContainer.innerHTML = `
-      <div class="section-label">Profil Broker &amp; Akun</div>
-      <div class="field">
-        <label for="fBrokerPreset">Preset Pair / Tipe Akun</label>
-        <select id="fBrokerPreset">${presetOptions}</select>
-        <small>${activePreset ? activePreset.hint : ""}</small>
-      </div>
-
+      <div class="section-label">Modal, Lot &amp; Jarak Market (Exness 3-Digit)</div>
       <div class="field-row">
         <div class="field">
-          <label for="fBalance">Modal di MT5 (${s.currency})</label>
+          <label for="fBalance">Modal / Balance MT5</label>
           <input id="fBalance" type="number" step="any" min="1" value="${s.balance}" />
-          <small>Akun Cent: isi angka USC (mis. $100 = 10000)</small>
+          <small>Sesuai angka Balance di MT5 Anda</small>
         </div>
-        <div class="field">
-          <label for="fVal1000">Profit 0.01 lot / 1000 pts (${s.currency})</label>
-          <input id="fVal1000" type="number" step="any" min="0.01" value="${s.val1000_001}" />
-          <small>XAUUSDm = 1.0 | Cent 100oz = 100 | Cent 1oz = 1</small>
-        </div>
-      </div>
-
-      <div class="section-label">Lot &amp; Jarak Market</div>
-      <div class="field-row">
         <div class="field">
           <label for="fBaseLot">Base Lot (InpBaseLot)</label>
           <input id="fBaseLot" type="number" step="0.01" min="0.01" value="${s.baseLot}" />
+          <small>Contoh: 0.01, 0.05, 0.10</small>
         </div>
+      </div>
+
+      <div class="field-row">
         <div class="field">
           <label for="fLotMult">Lot Multiplier (1.0 = Flat)</label>
           <input id="fLotMult" type="number" step="0.05" min="1" value="${s.lotMult}" />
         </div>
+        <div class="field">
+          <label for="fSpread">Spread Normal (Points)</label>
+          <input id="fSpread" type="number" step="10" min="1" value="${s.spread}" />
+          <small>3-digit Gold: 2 pip = 200 pts | 3 pip = 300 pts</small>
+        </div>
       </div>
 
       <div class="field-row">
         <div class="field">
-          <label for="fSpread">Spread Normal Broker (Points)</label>
-          <input id="fSpread" type="number" step="10" min="1" value="${s.spread}" />
-          <small>XAU 3-digit: 3 pip = 300 pts | 2-digit: 30 pts</small>
-        </div>
-        <div class="field">
           <label for="fGridStep">Grid Step (Points)</label>
           <input id="fGridStep" type="number" step="50" min="50" value="${s.gridStep}" />
+          <small>1800 pts = $1.80 gerak harga</small>
+        </div>
+        <div class="field">
+          <label for="fSessionPreset">Jam Trading (Server UTC)</label>
+          <select id="fSessionPreset">
+            ${sessions.map((sn) => `<option value="${sn.key}" ${s.sessionPreset === sn.key ? "selected" : ""}>${sn.label}</option>`).join("")}
+          </select>
         </div>
       </div>
 
@@ -156,17 +148,16 @@
 
       <div class="field-row">
         <div class="field">
-          <label for="fSessionPreset">Jam Trading (Server UTC)</label>
-          <select id="fSessionPreset">
-            ${sessions.map((sn) => `<option value="${sn.key}" ${s.sessionPreset === sn.key ? "selected" : ""}>${sn.label}</option>`).join("")}
-          </select>
-        </div>
-        <div class="field">
           <label for="fUseN4Tp">Auto TP di Level N4?</label>
           <select id="fUseN4Tp">
             <option value="false" ${!s.useN4Tp ? "selected" : ""}>Tidak (0.0 — ikut Trailing)</option>
             <option value="true" ${s.useN4Tp ? "selected" : ""}>Ya (Close Profit saat N4)</option>
           </select>
+        </div>
+        <div class="field">
+          <label for="fVal1000">Nilai 0.01 lot / 1000 pts</label>
+          <input id="fVal1000" type="number" step="any" min="0.01" value="${s.val1000_001}" />
+          <small>Default Exness = 1.0</small>
         </div>
       </div>
     `;
@@ -177,13 +168,6 @@
   function bindInputEvents(ea) {
     const s = ea.state;
     const on = (id, ev, fn) => document.getElementById(id).addEventListener(ev, fn);
-
-    on("fBrokerPreset", "change", (e) => {
-      ea.applyBrokerPreset(e.target.value, s);
-      saveState(ea);
-      renderInputs(ea);
-      renderResults(ea);
-    });
 
     document.querySelectorAll("#styleChips .chip").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -326,7 +310,7 @@
   btnCopy.addEventListener("click", async () => {
     const ea = getActiveEA();
     const res = ea.compute(ea.state);
-    const lines = [`=== ${ea.name} (${ea.state.currency} ${ea.state.balance}) ===`];
+    const lines = [`=== ${ea.name} (Balance ${ea.state.balance}) ===`];
     res.groups.forEach((g) => {
       lines.push("", g.title);
       g.rows.forEach((r) => lines.push(`${r.label}: ${r.val}`));
